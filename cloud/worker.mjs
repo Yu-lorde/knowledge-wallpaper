@@ -3,6 +3,12 @@ const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{"cont
 const dateOK=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;
 const https=s=>{try{let u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!!u.hostname}catch{return false}};
 const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const CONTENT_GROUPS=["papers","news","notes"];
+function selectedGroups(t){
+ const values=Object.hasOwn(t,"contentTypes")?t.contentTypes:t.kind==="research"?["papers","news"]:t.kind==="notes"?["notes"]:null;
+ if(!Array.isArray(values)||values.length<1||values.length>CONTENT_GROUPS.length||new Set(values).size!==values.length||values.some(g=>!CONTENT_GROUPS.includes(g)))throw Error("Select at least one unique content type: papers, news, notes");
+ return CONTENT_GROUPS.filter(g=>values.includes(g))
+}
 function makeWorker(files){
  const baseConfig=JSON.parse(new TextDecoder().decode(bytes(files["/config.json"].data)));
  const demoDates=JSON.parse(new TextDecoder().decode(bytes(files["/data/index.json"].data)));
@@ -12,10 +18,11 @@ function makeWorker(files){
  async function getIssue(env,date){if(!date)date=(await listDates(env))[0];if(!dateOK(date))return null;const f=files["/data/issues/"+date+".json"];return readJSON(env,"issues/"+date+".json",f?JSON.parse(new TextDecoder().decode(bytes(f.data))):null)}
  function validateIssue(value,config){
   if(!value||!dateOK(value.date)||!value.sections||typeof value.sections!=="object"||Array.isArray(value.sections)||JSON.stringify(value).length>250000)throw Error("Issue date/sections invalid");
-  const spec=new Map(config.topics.map(t=>[t.id,t.kind]));
+  const spec=new Map(config.topics.map(t=>[t.id,selectedGroups(t)]));
   for(const [k,section] of Object.entries(value.sections)){
-   if(!spec.has(k)||!section||typeof section!=="object")throw Error("Unknown or invalid topic: "+k);
-   const groups=spec.get(k)==="research"?["papers","news"]:["notes"];
+   if(!spec.has(k)||!section||typeof section!=="object"||Array.isArray(section))throw Error("Unknown or invalid topic: "+k);
+   const groups=spec.get(k);
+   if(Object.keys(section).some(g=>g!=="recommendation"&&!groups.includes(g))||("recommendation" in section&&typeof section.recommendation!=="string"))throw Error("Unexpected field in "+k);
    for(const g of groups){const rows=section[g];if(!Array.isArray(rows)||rows.length>20||rows.some(x=>!x||typeof x.title!=="string"||!x.title.trim()||typeof x.summary!=="string"||!x.summary.trim()||!https(x.link)||x.project&&!https(x.project)))throw Error("Invalid article array: "+k+"."+g)}
   }
  }
@@ -34,9 +41,9 @@ function makeWorker(files){
   if(!["contain","cover"].includes(a.fit)||!["serif","sans"].includes(th.font))throw Error("Invalid appearance");
   const theme={font:th.font};for(const k of ["accent","paper","news","artBackground"]){if(typeof th[k]!=="string"||!/^#[0-9a-fA-F]{6}$/.test(th[k]))throw Error("Invalid color");theme[k]=th[k]}
   const seen=new Set(),topics=c.topics.map(t=>{
-   if(!t||!/^[-a-z0-9]{1,32}$/.test(t.id)||seen.has(t.id)||!["research","notes"].includes(t.kind))throw Error("Invalid or duplicate topic id");
-   seen.add(t.id);const label=str(t.label,20),out={id:t.id,label,title:str(t.title||label+"日报",45),eyebrow:str(t.eyebrow||"KNOWLEDGE JOURNAL",60),kind:t.kind};
-   for(const k of t.kind==="research"?["papersCount","newsCount"]:["notesCount"])out[k]=num(t[k]??3,1,20);return out
+   if(!t||typeof t.id!=="string"||!/^[-a-z0-9]{1,32}$/.test(t.id)||seen.has(t.id))throw Error("Invalid or duplicate topic id");
+   seen.add(t.id);const groups=selectedGroups(t),label=str(t.label,20),out={id:t.id,label,title:str(t.title||label+"日报",45),eyebrow:str(t.eyebrow||"KNOWLEDGE JOURNAL",60),contentTypes:groups};
+   for(const g of groups){const k=g+"Count";out[k]=num(t[k]??3,1,20)}return out
   });
   let path=a.file,pending=null;
   if(payload.image!=null){

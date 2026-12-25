@@ -19,7 +19,7 @@
 - 执行 `python cloud/build.py --project-id <真实项目ID> --out dist`，产物含 `dist/server/index.js` 自包含 Worker，以及相应 manifest。按当前 Sites 工具规定验证、打包并发布到刚创建的**本人私有**站点。
 - 发布后核实正式地址与 owner-only 状态。访问 `/settings.html` 让本人选择背景、配色、栏目、每日每栏目条数；`/wallpaper.html` 为 Lively 网页壁纸入口、`/` 为独立阅读页。设置保存通过私人访问边界与同源写入检查，配置和上传图片保存在 R2。
 - 后续在用户允许的定时任务中调用该 Site MCP 的 `get_config`、`list_issue_dates`、`get_issue`、`save_issue`；`save_issue.issue_json` 是完整 issue JSON 字符串，`replace` 仅在明确更正同日内容时为真。也可使用 Sites 正式授权的服务访问向 `POST /api/issue` 发送 issue JSON；读回 `GET /data/issues/YYYY-MM-DD.json` 和 `GET /data/index.json` 验证数据。只使用 Sites 实时取得的服务授权，不保存密钥到源代码、客户端、日志或定时任务文本。保持 owner-private，禁止公开写端点。
-- 根据用户时区实际创建独立日程（不是网页上的刷新间隔）。从配置读取每栏条数，优先原始论文、公告、权威来源，标注数据来源、日期、结果和局限；不要在缺少可靠条目时编造。写入成功后核验所有栏目并通知用户。自动化必须能访问自己的站点数据；实测一篇样例写入和读回再承诺每日同步。
+- 根据用户时区实际创建独立日程（不是网页上的刷新间隔）。从配置读取每栏 contentTypes 中独立选中的论文、新闻、知识笔记及其条数，优先原始论文、公告、权威来源，标注数据来源、日期、结果和局限；不要在缺少可靠条目时编造。写入成功后核验所有栏目并通知用户。自动化必须能访问自己的站点数据；实测一篇样例写入和读回再承诺每日同步。
 - Windows Lively 中添加实际正式站点的 `/wallpaper.html` URL，由用户自行登录其账号并完成验证。若打开的是登录页或输入兼容性有问题，解释实际现象；可用普通浏览器阅读或本地版。
 
 ## 数据与安全

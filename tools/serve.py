@@ -5,7 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
-from update_issue import atomic_json
+from update_issue import atomic_json, selected_groups
 from identity import installation_id
 ROOT=Path(__file__).resolve().parents[1]
 MAX_IMAGE=5*1024*1024
@@ -50,11 +50,11 @@ def validate_settings(data,root=ROOT):
     seen=set();out["topics"]=[]
     for t in topics:
         if not isinstance(t,dict) or not isinstance(t.get("id"),str) or not ID.fullmatch(t["id"]) or t["id"] in seen: raise ValueError("栏目 ID 必须唯一，使用小写字母、数字或连字符")
-        seen.add(t["id"]);kind=t.get("kind")
-        if kind not in ("research","notes"): raise ValueError("无效栏目类型")
+        seen.add(t["id"]);groups=selected_groups(t)
         label=string(t.get("label"),20)
-        row={"id":t["id"],"label":label,"title":string(t.get("title") or label+"日报",45),"eyebrow":string(t.get("eyebrow") or "KNOWLEDGE JOURNAL",60),"kind":kind}
-        for k in (("papersCount","newsCount") if kind=="research" else ("notesCount",)):row[k]=integer(t.get(k,3),1,20)
+        row={"id":t["id"],"label":label,"title":string(t.get("title") or label+"日报",45),"eyebrow":string(t.get("eyebrow") or "KNOWLEDGE JOURNAL",60),"contentTypes":list(groups)}
+        for group in groups:
+            k=group+"Count";row[k]=integer(t.get(k,3),1,20)
         out["topics"].append(row)
     return out,pending
 
@@ -81,7 +81,7 @@ class Handler(SimpleHTTPRequestHandler):
                 assert isinstance(dates,list) and dates and isinstance(dates[0],str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",dates[0])
                 latest=json.loads((web/"data/issues"/(dates[0]+".json")).read_text(encoding="utf-8"))
                 assert latest.get("date")==dates[0] and isinstance(latest.get("sections"),dict)
-                ready=all((web/name).is_file() and (web/name).stat().st_size>0 for name in ("wallpaper.html","app.js","style.css"))
+                ready=all((web/name).is_file() and (web/name).stat().st_size>0 for name in ("wallpaper.html","app.js","style.css","content-types.js"))
             except (OSError,ValueError,AssertionError,AttributeError,TypeError):pass
             return self.reply(200,{"app":"knowledge-wallpaper","installation":self.server.installation,"ready":ready})
         if urlsplit(self.path).path=="/api/settings-token": return self.reply(200,{"token":self.server.settings_token})

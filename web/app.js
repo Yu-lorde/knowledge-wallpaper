@@ -1,12 +1,20 @@
 
 let current=null,mode="all",activeDate="",latestDate="",first=true,generation=0,loading=false,topic="",config=null;
 const topics=Object.create(null);
-function researchTopic(){return topics[topic]?.kind==="research"}
-function topicData(){const data=current?.sections?.[topic];if(data||!isPreview)return data||null;
- const demo=(title)=>({title,summary:"这是预览占位内容。保存配置并生成日报后将显示真实资料。",source:"预览示意",link:"https://example.org/"});
- return researchTopic()?{recommendation:"栏目预览 · 真实数据将在更新后显示",papers:Array.from({length:Math.min(3,topics[topic].papersCount||3)},(_,i)=>demo("示例论文 "+(i+1))),news:Array.from({length:Math.min(3,topics[topic].newsCount||3)},(_,i)=>demo("示例新闻 "+(i+1)))}:{notes:Array.from({length:Math.min(3,topics[topic].notesCount||3)},(_,i)=>demo("示例知识 "+(i+1)))}}
+function topicGroups(){return KnowledgeTypes.selected(topics[topic])}
+function topicData(){const data=current?.sections?.[topic];if(!isPreview)return data||null;
+ const result={...data};
+ for(const g of topicGroups()){
+  const n=Math.max(1,Math.min(20,Math.trunc(Number(topics[topic][g.key+"Count"]))||3));
+  const rows=Array.isArray(data?.[g.key])?data[g.key].slice(0,n):[];
+  while(rows.length<n)rows.push({title:"示例"+g.label+" "+(rows.length+1),summary:"这是预览占位内容。生成日报后将显示真实资料。",source:"预览示意",link:"https://example.org/"});
+  result[g.key]=rows;
+ }
+ if(!data)result.recommendation="栏目预览 · 真实数据将在更新后显示";
+ return result;
+}
 
-function topicFavoriteEntries(){return Object.values(favorites).filter(v=>v&&v.item&&v.kind&&v.topic===topic)}
+function topicFavoriteEntries(){const kinds=new Set(topicGroups().map(g=>g.id));return Object.values(favorites).filter(v=>v&&v.item&&kinds.has(v.kind)&&v.topic===topic)}
 function favoriteKey(k,x){return topic+":"+k+":"+x.link+"#"+x.title}
 const $=s=>document.querySelector(s);
 const svgNS="http://www.w3.org/2000/svg";
@@ -132,22 +140,23 @@ function makeCard(k,x,i,issue){
  dt.append(body);card.append(dt,bookmarkButton(k,x,issue));bindFold(card,dt,sm,body,dt.dataset.key);return card;
 }
 function render(){
- const box=$("#items");box.replaceChildren();box.dataset.mode=mode;box.dataset.topic=topic;box.dataset.kind=topics[topic]?.kind;box.setAttribute("aria-busy","false");
- const research=researchTopic(), data=topicData(), notes=Array.isArray(data?.notes)?data.notes:[], saved=topicFavoriteEntries();
+ const enabled=topicGroups(),ids=new Set(enabled.map(g=>g.id));
+ if(mode!=="all"&&mode!=="f"&&!ids.has(mode))mode="all";
+ const box=$("#items");box.replaceChildren();box.dataset.mode=mode;box.dataset.topic=topic;box.setAttribute("aria-busy","false");
+ const data=topicData(),saved=topicFavoriteEntries();
  $("#journal-label").textContent=topics[topic].eyebrow||config.name;$("#journal-title").textContent=topics[topic].title||topics[topic].label;$("#demo-label").hidden=!current?.demo;
  for(const b of document.querySelectorAll(".topic-switch button")){const active=b.dataset.topic===topic;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))}
- if(!research&&mode!=="f")mode="all";
- for(const id of ["all","p","n","f"]){const b=$("#"+id);b.classList.toggle("active",mode===id);b.setAttribute("aria-pressed",String(mode===id));b.hidden=!research&&(id==="p"||id==="n")}
- count("pc",data?.papers?.length||0);count("nc",data?.news?.length||0); count("fc",saved.length);
- $("#recbox").hidden=!research||!data?.recommendation;if(data?.recommendation)$("#rec").textContent=data.recommendation;
+ for(const id of ["all","p","n","k","f"]){const b=$("#"+id);b.classList.toggle("active",mode===id);b.setAttribute("aria-pressed",String(mode===id));b.hidden=id!=="all"&&id!=="f"&&!ids.has(id)}
+ for(const g of KnowledgeTypes.groups)count(g.id+"c",ids.has(g.id)&&Array.isArray(data?.[g.key])?data[g.key].length:0);
+ count("fc",saved.length);
+ $("#recbox").hidden=!data?.recommendation;if(data?.recommendation)$("#rec").textContent=data.recommendation;
  if(current)$("#today").textContent=activeDate===latestDate?"最新一期":"历史记录";
- let groups;
- if(mode==="f") groups=research?[["p",saved.filter(v=>v.kind==="p")],["n",saved.filter(v=>v.kind==="n")]]:[["k",saved.filter(v=>v.kind==="k")]];
- else groups=research?[["p",(data?.papers||[]).map(item=>({item,date:activeDate}))],["n",(data?.news||[]).map(item=>({item,date:activeDate}))]]:[["k",notes.map(item=>({item,date:activeDate}))]];
- for(const [k,arr] of groups){
-  if(mode!=="all"&&mode!=="f"&&mode!==k)continue;if(!arr.length)continue;
-  const group=el("section","group"),heading=el("div","group-title");heading.append(el("span","",k==="p"?"研究论文":k==="n"?"行业新闻":topics[topic].label),el("span","group-count",arr.length+" 条"));group.append(heading);
-  arr.forEach((v,i)=>group.append(makeCard(k,v.item,i,v.date)));box.append(group)
+ const groups=enabled.filter(g=>mode==="all"||mode==="f"||mode===g.id).map(g=>[g,mode==="f"?saved.filter(v=>v.kind===g.id):(Array.isArray(data?.[g.key])?data[g.key]:[]).map(item=>({item,date:activeDate}))]).filter(([,arr])=>arr.length);
+ box.dataset.layout=groups.length<=1?"single":"multiple";
+ for(const [g,arr] of groups){
+  const group=el("section","group"),heading=el("div","group-title");group.dataset.type=g.id;
+  heading.append(el("span","",g.heading),el("span","group-count",arr.length+" 条"));group.append(heading);
+  arr.forEach((v,i)=>group.append(makeCard(g.id,v.item,i,v.date)));box.append(group)
  }
  if(!box.querySelector(".card")){const empty=el("div","empty"),mark=icon("M6 4h12v16l-6-4-6 4Z");mark.setAttribute("fill","none");mark.setAttribute("stroke","currentColor");mark.setAttribute("stroke-width","1.4");empty.append(mark,el("span","",mode==="f"?"本栏目还没有收藏。点击右上角的小书签保存。":"这期暂无该栏目的内容，可切换其他日期或栏目。"));box.replaceChildren(empty)}
 }
@@ -159,7 +168,7 @@ async function refresh(force=false){
  catch(e){if(mine!==generation)return;$("#statusline").classList.add("error");$("#status").textContent="暂无法同步 · 请稍后刷新";if(!current)$("#items").textContent="加载失败，请确认本地服务和 data/index.json。"}finally{if(mine===generation){loading=false;$("#reload").disabled=false}}
 }
 $("#archive").onchange=e=>{activeDate=e.target.value;refresh(true)};
-for(const id of ["p","n","all","f"])$("#"+id).onclick=()=>{mode=id;render()};
+for(const id of ["p","n","k","all","f"])$("#"+id).onclick=()=>{mode=id;render()};
 function chooseTopic(id){
  if(!Object.hasOwn(topics,id)||topic===id)return;
  topic=id;mode="all";try{if(!isPreview)localStorage.setItem("knowledge-wallpaper-topic-v1",id)}catch(e){}
@@ -171,8 +180,8 @@ function applyConfig(next,previewImage){
  if(!Array.isArray(config.topics)||!config.topics.length||config.topics.length>8)throw Error("配置须有1至8个栏目");
  const holder=$(".topic-switch");holder.replaceChildren();
  for(const x of config.topics){
-  if(!x||!/^[-a-z0-9]{1,32}$/.test(x.id)||!["research","notes"].includes(x.kind)||typeof x.label!=="string"||Object.hasOwn(topics,x.id))throw Error("栏目配置无效");
-  topics[x.id]=x;
+  if(!x||!/^[-a-z0-9]{1,32}$/.test(x.id)||typeof x.label!=="string"||Object.hasOwn(topics,x.id))throw Error("栏目配置无效");
+  topics[x.id]=KnowledgeTypes.normalize(x);
   const b=el("button","");b.type="button";b.dataset.topic=x.id;b.setAttribute("aria-pressed","false");b.append(el("span","topic-mark"),document.createTextNode(x.label));b.onclick=()=>chooseTopic(x.id);holder.append(b)
  }
  topic=Object.hasOwn(topics,selected)?selected:config.topics[0].id;try{if(!selected&&!isPreview){const remembered=localStorage.getItem("knowledge-wallpaper-topic-v1");if(Object.hasOwn(topics,remembered))topic=remembered}}catch(e){}
@@ -188,7 +197,7 @@ function applyConfig(next,previewImage){
  const b=document.querySelector('.topic-switch button[data-topic="'+topic+'"]');if(b){b.classList.add("active");b.setAttribute("aria-pressed","true")}
 }
 async function configure(){const r=await fetch("./config.json",{cache:"no-store"});if(!r.ok)throw Error("配置无法读取");applyConfig(await r.json())}
-if(isPreview&&parent!==window)window.addEventListener("message",event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=="wallpaper-preview")return;try{applyConfig(event.data.config,event.data.image);mode="all";render()}catch(e){$("#status").textContent="预览配置不完整"}});
+if(isPreview&&parent!==window)window.addEventListener("message",event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.type!=="wallpaper-preview")return;try{applyConfig(event.data.config,event.data.image);if(Object.hasOwn(topics,event.data.topicId))topic=event.data.topicId;mode="all";render()}catch(e){$("#status").textContent="预览配置不完整"}});
 $("#reload").onclick=()=>{if(config)refresh(true);else location.reload()};
 if(document.body.classList.contains("wallpaper")){
  const pane=$("main"), controls=$("#wallpaper-scroll"), up=$("#paper-up"), down=$("#paper-down");

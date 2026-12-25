@@ -130,11 +130,11 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
 .topic-switch button:not(.active):hover{background:rgba(255,255,255,.28);color:var(--paper-color,#315a7b)}
 .topic-switch .topic-mark{display:inline-block;width:5px;height:5px;vertical-align:middle;border-radius:50%;margin-right:5px;background:currentColor;opacity:0}
 .topic-switch button.active .topic-mark{opacity:1}
-#items[data-kind="notes"]{grid-template-columns:1fr!important}
+#items[data-layout="single"]{grid-template-columns:1fr!important}
 .knowledge-card .t{display:block!important;overflow:visible!important}
 .knowledge-card summary{min-height:90px!important}
 .knowledge-card .excerpt{-webkit-line-clamp:3}
-#items[data-kind="notes"] .knowledge-card{--card-ink:var(--paper-color,#315a7b);--card-accent:var(--paper-color,#315a7b);--card-body:#394b58;--card-meta:#52616d;--card-mark:var(--paper-color,#315a7b);--card-link:var(--paper-color,#315a7b);--highlight-wash:rgba(116,157,190,.26);--highlight-ink:var(--paper-color,#315a7b)}
+.knowledge-card{--card-ink:var(--paper-color,#315a7b);--card-accent:var(--paper-color,#315a7b);--card-body:#394b58;--card-meta:#52616d;--card-mark:var(--paper-color,#315a7b);--card-link:var(--paper-color,#315a7b);--highlight-wash:rgba(116,157,190,.26);--highlight-ink:var(--paper-color,#315a7b)}
 nav[hidden],#recbox[hidden],nav button[hidden]{display:none}
 @media(min-width:640px){.topic-switch{max-width:540px}}
 @media(max-width:375px){.topic-switch button{font-size:12px;padding:3px 2px}.topic-switch .topic-mark{margin-right:3px}.head-title h1{font-size:23px}}
@@ -158,3 +158,8 @@ nav[hidden],#recbox[hidden],nav button[hidden]{display:none}
 .topic-switch{flex-wrap:wrap;max-width:100%!important}.topic-switch button{flex:1 1 80px;min-width:65px;white-space:normal}
 body.wallpaper .wallpaper-art{background:var(--art-bg,#f4f3f1)}
 .demo-label{color:#80645b;font-size:12px;margin-top:5px}.demo-label[hidden]{display:none}
+
+/* A mixed three-type issue keeps two research columns and gives the third group full width. */
+#items[data-layout="multiple"]>.group:last-child:nth-child(3){grid-column:1/-1}
+nav{flex-wrap:wrap}
+nav button{flex:1 1 66px}

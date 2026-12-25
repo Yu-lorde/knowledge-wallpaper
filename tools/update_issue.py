@@ -16,6 +16,15 @@ def https(value):
     if not isinstance(value,str): return False
     u=urlsplit(value)
     return u.scheme=="https" and bool(u.hostname) and not u.username and not u.password
+GROUPS=("papers","news","notes")
+def selected_groups(topic):
+    if "contentTypes" in topic:
+        values=topic["contentTypes"]
+    else:
+        values={"research":["papers","news"],"notes":["notes"]}.get(topic.get("kind")) if isinstance(topic.get("kind"),str) else None
+    if not isinstance(values,list) or not 1<=len(values)<=len(GROUPS) or any(not isinstance(g,str) or g not in GROUPS for g in values) or len(set(values))!=len(values):
+        raise ValueError("Select at least one unique content type: papers, news, notes")
+    return tuple(g for g in GROUPS if g in values)
 def validate(config,issue):
     if not isinstance(config,dict) or not isinstance(config.get("topics"),list): raise ValueError("config.topics must be a list")
     topics=config["topics"]
@@ -23,15 +32,15 @@ def validate(config,issue):
     spec={}
     for t in topics:
         if not isinstance(t,dict) or not isinstance(t.get("id"),str) or not ID.fullmatch(t["id"]) or t["id"] in spec: raise ValueError("Invalid or duplicate topic id")
-        if not isinstance(t.get("label"),str) or not t["label"].strip() or t.get("kind") not in ("notes","research"): raise ValueError("Invalid label or kind")
-        spec[t["id"]]=t["kind"]
+        if not isinstance(t.get("label"),str) or not t["label"].strip(): raise ValueError("Invalid label")
+        spec[t["id"]]=selected_groups(t)
     if not isinstance(issue,dict): raise ValueError("Issue must be an object")
     check_date(issue.get("date"))
     if not isinstance(issue.get("sections"),dict): raise ValueError("sections must be an object")
     for key,section in issue["sections"].items():
         if key not in spec: raise ValueError("Unknown topic: "+key)
         if not isinstance(section,dict): raise ValueError("Section must be an object: "+key)
-        expected=("papers","news") if spec[key]=="research" else ("notes",)
+        expected=spec[key]
         if any(k not in expected+("recommendation",) for k in section): raise ValueError("Unexpected field in "+key)
         if "recommendation" in section and not isinstance(section["recommendation"],str): raise ValueError("Invalid recommendation")
         for group in expected:

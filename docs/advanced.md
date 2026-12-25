@@ -27,19 +27,19 @@
 | artwork.fit / widthPercent | contain 完整显示、cover 铺满；左侧宽度 20–70% |
 | theme.font | serif 宋体/衬线、sans 无衬线 |
 | theme.paper / news / accent / artBackground | 6 位十六进制色值，如 #315A7B |
-| topics | 1–8 个栏目；id 唯一，由小写英文、数字和连字符组成；kind 为 research 或 notes |
+| topics | 1–8 个栏目；id 唯一，由小写英文、数字和连字符组成；contentTypes 为 papers、news、notes 的任意非空组合 |
 | papersCount / newsCount / notesCount | 各栏目期望条数 |
 | refreshSeconds | 页面读取已有数据的间隔（30–3600 秒），非采集周期 |
 
 新增栏目示例：
 
 ```json
-{"id":"biomed","label":"医工交叉","title":"医工交叉日报","eyebrow":"BIOMEDICAL ENGINEERING","kind":"research"}
+{"id":"biomed","label":"医工交叉","title":"医工交叉日报","eyebrow":"BIOMEDICAL ENGINEERING","contentTypes":["papers","news"]}
 ```
 
 ## 日报数据格式
 
-文件 `issue.json` 由日期及栏目组成；栏目键必须与配置中的 id 对应。
+文件 `issue.json` 由日期及栏目组成；栏目键必须与配置中的 id 对应。每个栏目需包含其 contentTypes 中选中的数组（无可靠条目可为空数组），不要写入未选中的类别。旧版研究栏目 kind=research 自动兼容为 papers + news，kind=notes 兼容为 notes；下次工作室保存时迁移为 contentTypes。更改选择不删除已有日报文件。
 
 ```json
 {

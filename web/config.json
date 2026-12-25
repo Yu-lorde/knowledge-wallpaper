@@ -14,8 +14,8 @@
     "artBackground": "#F3F1ED"
   },
   "topics": [
-    {"id": "ai", "label": "AI 研究", "title": "AI 研究日报", "eyebrow": "AI JOURNAL", "kind": "research"},
-    {"id": "technology", "label": "工程科技", "title": "工程科技日报", "eyebrow": "TECHNOLOGY JOURNAL", "kind": "research"},
-    {"id": "learning", "label": "每日知识", "title": "每日知识笔记", "eyebrow": "LEARNING JOURNAL", "kind": "notes"}
+    {"id": "ai", "label": "AI 研究", "title": "AI 研究日报", "eyebrow": "AI JOURNAL", "contentTypes": ["papers", "news"]},
+    {"id": "technology", "label": "工程科技", "title": "工程科技日报", "eyebrow": "TECHNOLOGY JOURNAL", "contentTypes": ["papers", "news"]},
+    {"id": "learning", "label": "每日知识", "title": "每日知识笔记", "eyebrow": "LEARNING JOURNAL", "contentTypes": ["notes"]}
   ]
 }
