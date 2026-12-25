@@ -1,0 +1,144 @@
+{
+  "date": "2000-01-02",
+  "demo": true,
+  "sections": {
+    "ai": {
+      "recommendation": "经典论文示例：先读 Transformer。正式使用后每日数据会替换为经过核验的新论文。",
+      "papers": [
+        {
+          "title": "Attention Is All You Need",
+          "source": "Vaswani 等｜2017 经典论文",
+          "summary": "经典演示论文：Transformer 使用注意力机制建立序列元素之间的联系。",
+          "method": "计算不同位置之间的关联，再对信息进行加权组合。",
+          "result": "2017 年论文，非当日新论文。",
+          "link": "https://arxiv.org/abs/1706.03762"
+        },
+        {
+          "title": "Deep Residual Learning for Image Recognition",
+          "source": "He 等｜2015 经典论文",
+          "summary": "经典演示论文：残差连接让更深网络更易训练。",
+          "method": "学习输入与输出的差异，再把输入直接加回来。",
+          "result": "2015 年预印本，非当日新论文。",
+          "link": "https://arxiv.org/abs/1512.03385"
+        },
+        {
+          "title": "Denoising Diffusion Probabilistic Models",
+          "source": "Ho 等｜2020 经典论文",
+          "summary": "经典演示论文：从噪声开始逐步去噪，生成新的样本。",
+          "method": "加噪学习 → 从噪声逐步预测并去噪。",
+          "result": "2020 年论文，非当日新论文。",
+          "link": "https://arxiv.org/abs/2006.11239"
+        }
+      ],
+      "news": [
+        {
+          "title": "演示新闻：开源工具发布",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将显示新产品或开源项目的真实新闻摘要。",
+          "method": "实际更新时核验官方公告和发布时间。",
+          "result": "不要把预告说成已发布。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示新闻：研究团队进展",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将说明开展了什么研究，以及已经完成的工作。",
+          "method": "",
+          "result": "",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示新闻：应用与产业",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将注明实际部署、试验或合作计划之间的区别。",
+          "method": "",
+          "result": "",
+          "link": "https://example.org/"
+        }
+      ]
+    },
+    "technology": {
+      "recommendation": "演示：用流程图说明工程问题和证据。",
+      "papers": [
+        {
+          "title": "演示论文：资源调度验证",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "输入任务及其时间依赖，检测资源冲突和过早开始。",
+          "method": "构建依赖图 → 检查时间约束 → 输出异常证据。",
+          "result": "示意案例，不是发表论文。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示论文：传感器融合",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "多个传感器可以互补，但估计结果需要误差分析。",
+          "method": "对齐时间戳，比较各传感器观测，再估计状态。",
+          "result": "示意案例，不是发表论文。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示论文：闭环控制",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "通过测量反馈调整控制量，而不是只发出固定命令。",
+          "method": "目标 → 控制器 → 被控对象 → 测量 → 反馈。",
+          "result": "示意案例，不是发表论文。",
+          "link": "https://example.org/"
+        }
+      ],
+      "news": [
+        {
+          "title": "演示新闻：开源工具发布",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将显示新产品或开源项目的真实新闻摘要。",
+          "method": "实际更新时核验官方公告和发布时间。",
+          "result": "不要把预告说成已发布。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示新闻：研究团队进展",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将说明开展了什么研究，以及已经完成的工作。",
+          "method": "",
+          "result": "",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "演示新闻：应用与产业",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这里将注明实际部署、试验或合作计划之间的区别。",
+          "method": "",
+          "result": "",
+          "link": "https://example.org/"
+        }
+      ]
+    },
+    "learning": {
+      "notes": [
+        {
+          "title": "主动回忆",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "先尝试凭记忆解释一个概念，再打开资料查漏补缺。",
+          "method": "例如合上笔记，先说出今天学习的三个知识点。",
+          "result": "这是学习方法示例，不代表保证成绩。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "间隔复习",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "把复习分散到多个时间点。",
+          "method": "今天学，明天回忆，一周后再做一次自测。",
+          "result": "计划可按自己的复习效率调整。",
+          "link": "https://example.org/"
+        },
+        {
+          "title": "可检验的实验记录",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "记录输入、环境和结果，让别人能重复实验。",
+          "method": "把数据、参数、版本及失败案例一并保存。",
+          "result": "不要将模拟数据当成真实测量。",
+          "link": "https://example.org/"
+        }
+      ]
+    }
+  }
+}

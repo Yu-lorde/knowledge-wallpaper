@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+web/data/issues/*
+!web/data/issues/2000-01-01.json
+!web/data/issues/2000-01-02.json
+web/data/index.json
+!web/data/index.json
+web/assets/*
+!web/assets/wallpaper.svg
+
+.runtime/

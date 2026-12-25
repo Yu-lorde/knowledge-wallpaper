@@ -1,0 +1,18 @@
+{
+  "date": "2000-01-01",
+  "demo": true,
+  "sections": {
+    "learning": {
+      "notes": [
+        {
+          "title": "历史归档示例",
+          "source": "模板演示（不是最新资讯）",
+          "summary": "这个示例说明日报可以按日期切换，旧内容不被覆盖。",
+          "method": "",
+          "result": "",
+          "link": "https://example.org/"
+        }
+      ]
+    }
+  }
+}

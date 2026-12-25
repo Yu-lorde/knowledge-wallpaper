@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1120" role="img" aria-label="蓝灰色抽象山景">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f6f4ee"/><stop offset="1" stop-color="#e3e7e5"/></linearGradient>
+    <linearGradient id="ridge" x1="0" x2="0.8" y1="0" y2="1"><stop stop-color="#a9bcc1"/><stop offset="1" stop-color="#536f7a"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d0d6d3"/><stop offset="1" stop-color="#f2efea"/></linearGradient>
+  </defs>
+  <rect width="800" height="1120" fill="url(#bg)"/>
+  <circle cx="560" cy="315" r="68" fill="#ded2ca"/>
+  <path d="M0 765 166 471 246 576 391 342 542 567 646 424 800 699V1120H0Z" fill="#bbc9ca" opacity=".7"/>
+  <path d="M0 823 172 604 301 723 439 459 584 716 692 581 800 767V1120H0Z" fill="url(#ridge)" opacity=".88"/>
+  <path d="M0 920Q220 835 400 875T800 860V1120H0Z" fill="url(#water)"/>
+  <path d="M0 959Q190 932 400 961T800 946M20 1003Q240 981 465 1004T780 994M50 1055Q240 1034 460 1054T759 1044" fill="none" stroke="#8ba1a3" stroke-width="2" opacity=".35"/>
+</svg>

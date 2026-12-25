@@ -1,0 +1,21 @@
+{
+  "name": "我的知识壁纸",
+  "refreshSeconds": 120,
+  "artwork": {
+    "file": "assets/wallpaper.svg",
+    "fit": "contain",
+    "widthPercent": 51
+  },
+  "theme": {
+    "font": "serif",
+    "accent": "#315A7B",
+    "paper": "#315A7B",
+    "news": "#80505B",
+    "artBackground": "#F3F1ED"
+  },
+  "topics": [
+    {"id": "ai", "label": "AI 研究", "title": "AI 研究日报", "eyebrow": "AI JOURNAL", "kind": "research"},
+    {"id": "technology", "label": "工程科技", "title": "工程科技日报", "eyebrow": "TECHNOLOGY JOURNAL", "kind": "research"},
+    {"id": "learning", "label": "每日知识", "title": "每日知识笔记", "eyebrow": "LEARNING JOURNAL", "kind": "notes"}
+  ]
+}
