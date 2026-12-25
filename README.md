@@ -124,11 +124,11 @@ python tools/update_issue.py issue.json
 
 ## 项目资料与许可
 
-[部署技术细节、数据格式、进阶配置](docs/advanced.md) · [云端适配器](cloud/README.md) · [AI Skill](skill/SKILL.md) · [更新日志](CHANGELOG.md)
+[部署技术细节、数据格式、进阶配置](docs/advanced.md) · [云端部署与验收](cloud/README.md#云端验收与自检) · [AI Skill](skill/SKILL.md) · [更新日志](CHANGELOG.md)
 
 项目采用 [MIT 许可证](LICENSE)。请只使用自己有权分享的素材，并勿将私人日报或凭证提交到公开仓库。Lively Wallpaper 为独立第三方软件。
 
-当前版本 v0.4：已测试数据归档、设置保存、启动逻辑及模拟云存储；实际 Windows 登录恢复和每位使用者的云端环境需实测。
+当前版本 v0.4：Windows/Linux 本地测试、构建产物检查和独立私有 Sites 云端验收均已通过。实际 Windows 登录恢复和每位使用者的账号权限仍需确认。
 
 ## English
 

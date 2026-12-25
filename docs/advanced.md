@@ -77,6 +77,7 @@ python tools/update_issue.py issue.json
 ```powershell
 python -m unittest discover -s tests -v
 node tests/test_cloud.mjs
+node tests/test_cloud_artifact.mjs
 ```
 
-最后一条需要 Node.js，仅用于云端模拟测试。模板的云端模式不是已部署的公共服务。不要把 API 密钥写入配置、HTML、日报或仓库。
+后两条需要 Node.js，用于云端逻辑与真正构建产物的模拟测试。模板的云端模式不是已部署的公共服务。不要把 API 密钥写入配置、HTML、日报或仓库。
